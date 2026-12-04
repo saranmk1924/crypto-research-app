@@ -24,5 +24,12 @@ class CoinEntity extends Equatable {
   final double? priceChange24h; // percent, can be null
 
   @override
-  List<Object?> get props => [id];
+  List<Object?> get props => [
+    id,
+    currentPrice,
+    marketCap,
+    totalVolume,
+    marketCapRank,
+    priceChange24h,
+  ];
 }

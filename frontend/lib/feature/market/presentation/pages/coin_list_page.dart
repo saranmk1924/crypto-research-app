@@ -1,0 +1,176 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:crypto_research_app/core/common_widget/empty_view.dart';
+import 'package:crypto_research_app/core/common_widget/error_view.dart';
+import 'package:crypto_research_app/core/common_widget/loading_list.dart';
+import 'package:crypto_research_app/core/dependencies/injection.dart';
+import 'package:crypto_research_app/core/theme/theme_cubit.dart';
+import 'package:crypto_research_app/feature/market/domain/entity/coin_filter.dart';
+import 'package:crypto_research_app/feature/market/domain/entity/coin_sort.dart';
+import 'package:crypto_research_app/feature/market/presentation/bloc/coin_list_bloc.dart';
+import 'package:crypto_research_app/feature/market/presentation/bloc/coin_list_event.dart';
+import 'package:crypto_research_app/feature/market/presentation/bloc/coin_list_state.dart';
+import 'package:crypto_research_app/feature/market/presentation/widgets/coin_tile.dart';
+
+class CoinListPage extends StatelessWidget {
+  const CoinListPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => getIt<CoinListBloc>()..add(const CoinListStarted()),
+      child: const _CoinListView(),
+    );
+  }
+}
+
+class _CoinListView extends StatelessWidget {
+  const _CoinListView();
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Markets'),
+        actions: [
+          IconButton(
+            tooltip: isDark ? 'Switch to light mode' : 'Switch to dark mode',
+            icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
+            onPressed: () => context.read<ThemeCubit>().setDark(!isDark),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          const _Controls(),
+          const Expanded(child: _CoinListBody()),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Text(
+              'Powered by CoinGecko',
+              style: TextStyle(
+                fontSize: 11,
+                color: Theme.of(context).colorScheme.outline,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Controls extends StatelessWidget {
+  const _Controls();
+
+  @override
+  Widget build(BuildContext context) {
+    final bloc = context.read<CoinListBloc>();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 4),
+      child: Column(
+        children: [
+          TextField(
+            onChanged: (v) => bloc.add(CoinListQueryChanged(v)),
+            decoration: InputDecoration(
+              hintText: 'Search coins',
+              prefixIcon: const Icon(Icons.search),
+              isDense: true,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
+          BlocBuilder<CoinListBloc, CoinListState>(
+            buildWhen: (p, c) => p.filter != c.filter || p.sort != c.sort,
+            builder: (context, state) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Wrap(
+                        spacing: 8,
+                        children: [
+                          for (final f in CoinFilter.values)
+                            ChoiceChip(
+                              label: Text(f.label),
+                              selected: state.filter == f,
+                              onSelected: (_) =>
+                                  bloc.add(CoinListFilterChanged(f)),
+                            ),
+                        ],
+                      ),
+                    ),
+                    PopupMenuButton<CoinSort>(
+                      tooltip: 'Sort',
+                      icon: const Icon(Icons.sort),
+                      initialValue: state.sort,
+                      onSelected: (s) => bloc.add(CoinListSortChanged(s)),
+                      itemBuilder: (_) => [
+                        for (final s in CoinSort.values)
+                          PopupMenuItem(value: s, child: Text(s.label)),
+                      ],
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CoinListBody extends StatelessWidget {
+  const _CoinListBody();
+
+  @override
+  Widget build(BuildContext context) {
+    final bloc = context.read<CoinListBloc>();
+
+    return BlocConsumer<CoinListBloc, CoinListState>(
+      listenWhen: (p, c) =>
+          p.errorMessage != c.errorMessage &&
+          c.errorMessage != null &&
+          c.status == CoinListStatus.success,
+      listener: (context, state) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(state.errorMessage!)));
+      },
+      builder: (context, state) {
+        switch (state.status) {
+          case CoinListStatus.loading:
+            return const LoadingList();
+          case CoinListStatus.failure:
+            return ErrorView(
+              message: state.errorMessage ?? 'Something went wrong.',
+              onRetry: () => bloc.add(const CoinListStarted()),
+            );
+          case CoinListStatus.success:
+            final coins = state.visibleCoins;
+            if (coins.isEmpty) {
+              return const EmptyView(message: 'No coins match your search.');
+            }
+            return RefreshIndicator(
+              onRefresh: () async {
+                bloc.add(const CoinListRefreshed());
+                await bloc.stream.firstWhere((s) => !s.isRefreshing);
+              },
+              child: ListView.separated(
+                physics: const AlwaysScrollableScrollPhysics(),
+                itemCount: coins.length,
+                separatorBuilder: (_, _) => const Divider(height: 1),
+                itemBuilder: (_, i) => CoinTile(coin: coins[i]),
+              ),
+            );
+        }
+      },
+    );
+  }
+}

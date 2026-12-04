@@ -8,6 +8,7 @@ import 'package:crypto_research_app/feature/market/data/datasource/market_remote
 import 'package:crypto_research_app/feature/market/data/repository/market_repository_impl.dart';
 import 'package:crypto_research_app/feature/market/domain/repository/market_repository.dart';
 import 'package:crypto_research_app/feature/market/domain/usecase/get_coins_usecase.dart';
+import 'package:crypto_research_app/feature/market/presentation/bloc/coin_list_bloc.dart';
 
 final getIt = GetIt.instance;
 
@@ -26,5 +27,8 @@ Future<void> setupDependencies() async {
   );
   getIt.registerLazySingleton<GetCoinsUseCase>(
     () => GetCoinsUseCase(getIt<MarketRepository>()),
+  );
+  getIt.registerFactory<CoinListBloc>(
+    () => CoinListBloc(getIt<GetCoinsUseCase>()),
   );
 }
