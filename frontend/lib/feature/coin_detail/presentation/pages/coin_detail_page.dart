@@ -42,6 +42,9 @@ class _CoinDetailView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        scrolledUnderElevation: 0,
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        surfaceTintColor: Colors.transparent,
         title: BlocBuilder<CoinDetailBloc, CoinDetailState>(
           buildWhen: (p, c) => p.detail != c.detail,
           builder: (_, state) => Text(state.detail?.name ?? 'Coin'),

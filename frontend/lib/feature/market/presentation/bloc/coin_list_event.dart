@@ -27,3 +27,7 @@ class CoinListFilterChanged extends CoinListEvent {
   const CoinListFilterChanged(this.filter);
   final CoinFilter filter;
 }
+
+class CoinListLoadMore extends CoinListEvent {
+  const CoinListLoadMore();
+}

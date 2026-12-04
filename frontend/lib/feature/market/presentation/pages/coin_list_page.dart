@@ -34,6 +34,9 @@ class _CoinListView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        scrolledUnderElevation: 0,
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        surfaceTintColor: Colors.transparent,
         title: Row(
           children: [
             CircleAvatar(
@@ -178,29 +181,86 @@ class _CoinListBody extends StatelessWidget {
           case CoinListStatus.success:
             final coins = state.visibleCoins;
             if (coins.isEmpty) {
-              return const EmptyView(message: 'No coins match your search.');
+              return Column(
+                children: [
+                  const Expanded(
+                    child: EmptyView(
+                      message: 'No coins match in the coins loaded so far.',
+                    ),
+                  ),
+                  _ListFooter(state: state),
+                ],
+              );
             }
             return RefreshIndicator(
               onRefresh: () async {
                 bloc.add(const CoinListRefreshed());
                 await bloc.stream.firstWhere((s) => !s.isRefreshing);
               },
-              child: ListView.separated(
-                physics: const AlwaysScrollableScrollPhysics(),
-                itemCount: coins.length,
-                separatorBuilder: (_, _) => const Divider(height: 1),
-                itemBuilder: (_, i) {
-                  final coin = coins[i];
-                  return CoinTile(
-                    coin: coin,
-                    trailing: WatchStarButton(coinId: coin.id),
-                    onTap: () => context.push('/coin/${coin.id}'),
-                  );
+              child: NotificationListener<ScrollNotification>(
+                onNotification: (n) {
+                  if (n.metrics.pixels >= n.metrics.maxScrollExtent - 300) {
+                    bloc.add(const CoinListLoadMore());
+                  }
+                  return false; // let the refresh indicator see it too
                 },
+                child: ListView.separated(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  itemCount: coins.length + 1, // +1 for the footer
+                  separatorBuilder: (_, _) => const Divider(height: 1),
+                  itemBuilder: (_, i) {
+                    if (i == coins.length) return _ListFooter(state: state);
+                    final coin = coins[i];
+                    return CoinTile(
+                      coin: coin,
+                      trailing: WatchStarButton(coinId: coin.id),
+                      onTap: () => context.push('/coin/${coin.id}'),
+                    );
+                  },
+                ),
               ),
             );
         }
       },
+    );
+  }
+}
+
+class _ListFooter extends StatelessWidget {
+  const _ListFooter({required this.state});
+
+  final CoinListState state;
+
+  @override
+  Widget build(BuildContext context) {
+    if (state.hasReachedEnd) {
+      final capped = state.currentPage >= CoinListBloc.maxPages;
+      if (!capped) return const SizedBox(height: 16);
+      return Padding(
+        padding: const EdgeInsets.all(16),
+        child: Center(
+          child: Text(
+            'Showing the top ${CoinListBloc.maxCoins} coins by market cap',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 12,
+              color: Theme.of(context).colorScheme.outline,
+            ),
+          ),
+        ),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Center(
+        child: state.isLoadingMore
+            ? const CircularProgressIndicator()
+            : OutlinedButton(
+                onPressed: () =>
+                    context.read<CoinListBloc>().add(const CoinListLoadMore()),
+                child: const Text('Load more coins'),
+              ),
+      ),
     );
   }
 }

@@ -12,12 +12,19 @@ class HomeShell extends StatelessWidget {
       body: shell,
       bottomNavigationBar: NavigationBar(
         selectedIndex: shell.currentIndex,
+        height: 65,
         onDestinationSelected: (i) =>
             shell.goBranch(i, initialLocation: i == shell.currentIndex),
         destinations: const [
           NavigationDestination(icon: Icon(Icons.show_chart), label: 'Markets'),
-          NavigationDestination(icon: Icon(Icons.star_border), label: 'Watchlist'),
-          NavigationDestination(icon: Icon(Icons.pie_chart_outline), label: 'Stats'),
+          NavigationDestination(
+            icon: Icon(Icons.star_border),
+            label: 'Watchlist',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.pie_chart_outline),
+            label: 'Stats',
+          ),
         ],
       ),
     );

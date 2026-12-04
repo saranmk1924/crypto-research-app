@@ -15,6 +15,9 @@ class CoinListState extends Equatable {
     this.filter = CoinFilter.all,
     this.isRefreshing = false,
     this.errorMessage,
+    this.currentPage = 1,
+    this.isLoadingMore = false,
+    this.hasReachedEnd = false,
   });
 
   final CoinListStatus status;
@@ -24,6 +27,9 @@ class CoinListState extends Equatable {
   final CoinFilter filter;
   final bool isRefreshing;
   final String? errorMessage;
+  final int currentPage; // the last page we loaded
+  final bool isLoadingMore;
+  final bool hasReachedEnd; // the API has no more coins for us
 
   /// What the screen shows: allCoins -> filter -> search -> sort.
   List<CoinEntity> get visibleCoins {
@@ -43,7 +49,9 @@ class CoinListState extends Equatable {
   int _compare(CoinEntity a, CoinEntity b) {
     switch (sort) {
       case CoinSort.marketCap:
-        return (a.marketCapRank ?? 1 << 30).compareTo(b.marketCapRank ?? 1 << 30);
+        return (a.marketCapRank ?? 1 << 30).compareTo(
+          b.marketCapRank ?? 1 << 30,
+        );
       case CoinSort.priceHighToLow:
         return b.currentPrice.compareTo(a.currentPrice);
       case CoinSort.priceLowToHigh:
@@ -66,6 +74,9 @@ class CoinListState extends Equatable {
     bool? isRefreshing,
     String? errorMessage,
     bool clearError = false,
+    int? currentPage,
+    bool? isLoadingMore,
+    bool? hasReachedEnd,
   }) {
     return CoinListState(
       status: status ?? this.status,
@@ -75,10 +86,23 @@ class CoinListState extends Equatable {
       filter: filter ?? this.filter,
       isRefreshing: isRefreshing ?? this.isRefreshing,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+      currentPage: currentPage ?? this.currentPage,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+      hasReachedEnd: hasReachedEnd ?? this.hasReachedEnd,
     );
   }
 
   @override
-  List<Object?> get props =>
-      [status, allCoins, query, sort, filter, isRefreshing, errorMessage];
+  List<Object?> get props => [
+    status,
+    allCoins,
+    query,
+    sort,
+    filter,
+    isRefreshing,
+    errorMessage,
+    currentPage,
+    isLoadingMore,
+    hasReachedEnd,
+  ];
 }

@@ -45,6 +45,9 @@ class _MarketStatsView extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
+        scrolledUnderElevation: 0,
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        surfaceTintColor: Colors.transparent,
         title: Row(
           children: [
             CircleAvatar(
