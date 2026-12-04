@@ -22,6 +22,13 @@ import 'package:crypto_research_app/feature/coin_detail/domain/repository/coin_d
 import 'package:crypto_research_app/feature/coin_detail/domain/usecase/get_coin_chart_usecase.dart';
 import 'package:crypto_research_app/feature/coin_detail/domain/usecase/get_coin_detail_usecase.dart';
 import 'package:crypto_research_app/feature/coin_detail/presentation/bloc/coin_detail_bloc.dart';
+import 'package:crypto_research_app/feature/market_stats/data/datasource/market_stats_remote_datasource.dart';
+import 'package:crypto_research_app/feature/market_stats/data/repository/market_stats_repository_impl.dart';
+import 'package:crypto_research_app/feature/market_stats/domain/repository/market_stats_repository.dart';
+import 'package:crypto_research_app/feature/market_stats/domain/usecase/get_global_stats_usecase.dart';
+import 'package:crypto_research_app/feature/market_stats/domain/usecase/get_market_movers_usecase.dart';
+import 'package:crypto_research_app/feature/market_stats/domain/usecase/get_trending_coins_usecase.dart';
+import 'package:crypto_research_app/feature/market_stats/presentation/bloc/market_stats_bloc.dart';
 
 final getIt = GetIt.instance;
 
@@ -86,5 +93,28 @@ Future<void> setupDependencies() async {
   );
   getIt.registerFactory<WatchlistBloc>(
     () => WatchlistBloc(getIt<GetCoinsUseCase>()),
+  );
+  // market stats feature
+  getIt.registerLazySingleton<MarketStatsRemoteDataSource>(
+    () => MarketStatsRemoteDataSourceImpl(getIt<DioClient>().dio),
+  );
+  getIt.registerLazySingleton<MarketStatsRepository>(
+    () => MarketStatsRepositoryImpl(getIt<MarketStatsRemoteDataSource>()),
+  );
+  getIt.registerLazySingleton<GetGlobalStatsUseCase>(
+    () => GetGlobalStatsUseCase(getIt<MarketStatsRepository>()),
+  );
+  getIt.registerLazySingleton<GetTrendingCoinsUseCase>(
+    () => GetTrendingCoinsUseCase(getIt<MarketStatsRepository>()),
+  );
+  getIt.registerLazySingleton<GetMarketMoversUseCase>(
+    () => GetMarketMoversUseCase(getIt<GetCoinsUseCase>()),
+  );
+  getIt.registerFactory<MarketStatsBloc>(
+    () => MarketStatsBloc(
+      getIt<GetGlobalStatsUseCase>(),
+      getIt<GetTrendingCoinsUseCase>(),
+      getIt<GetMarketMoversUseCase>(),
+    ),
   );
 }

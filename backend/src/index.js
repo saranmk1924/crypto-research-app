@@ -25,7 +25,7 @@ async function getCached(path, env, ttlSeconds, shape) {
   }
 
   if (upstream.status === 429) return json({ error: "rate_limited" }, 429);
-  if (upstream.status === 404) return json({ error: "not_found" }, 404); 
+  if (upstream.status === 404) return json({ error: "not_found" }, 404);
   if (!upstream.ok) return json({ error: "upstream_error" }, 502);
 
   const body = shape(await upstream.json());
@@ -112,11 +112,18 @@ function shapeChart(raw) {
 }
 
 // ---------- route handlers ----------
-const ORDERS = ["market_cap_desc", "market_cap_asc", "volume_desc", "volume_asc"];
+const ORDERS = [
+  "market_cap_desc",
+  "market_cap_asc",
+  "volume_desc",
+  "volume_asc",
+];
 const DAYS = ["1", "7", "30", "90", "365"];
 
 function listCoins(params, env) {
-  const order = ORDERS.includes(params.get("order")) ? params.get("order") : "market_cap_desc";
+  const order = ORDERS.includes(params.get("order"))
+    ? params.get("order")
+    : "market_cap_desc";
   const perPage = clampInt(params.get("per_page"), 1, 100, 50);
   const page = clampInt(params.get("page"), 1, 1000, 1);
   let query = `vs_currency=usd&order=${order}&per_page=${perPage}&page=${page}`;
@@ -138,22 +145,54 @@ function coinDetail(id, env) {
 function coinChart(id, params, env) {
   const days = DAYS.includes(params.get("days")) ? params.get("days") : "7";
   const ttl = days === "1" ? 60 : 300;
-  return getCached(`/coins/${id}/market_chart?vs_currency=usd&days=${days}`, env, ttl, shapeChart);
+  return getCached(
+    `/coins/${id}/market_chart?vs_currency=usd&days=${days}`,
+    env,
+    ttl,
+    shapeChart,
+  );
 }
 
 function searchCoins(params, env) {
   const q = (params.get("q") || "").trim().slice(0, 50);
   if (!q) return json({ error: "bad_request" }, 400);
-  return getCached(`/search?query=${encodeURIComponent(q)}`, env, 300, shapeSearch);
+  return getCached(
+    `/search?query=${encodeURIComponent(q)}`,
+    env,
+    300,
+    shapeSearch,
+  );
+}
+
+function toNumber(v) {
+  if (v === null || v === undefined) return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
+function shapeTrending(raw) {
+  return (raw.coins || []).map(({ item }) => ({
+    id: item.id,
+    name: item.name,
+    symbol: item.symbol,
+    image: item.small || item.thumb || "",
+    marketCapRank: item.market_cap_rank ?? null,
+    price: toNumber(item.data?.price),
+    priceChange24h: toNumber(item.data?.price_change_percentage_24h?.usd),
+  }));
 }
 
 export default {
   async fetch(request, env) {
-    if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+    if (request.method !== "GET")
+      return json({ error: "method_not_allowed" }, 405);
     const { pathname, searchParams } = new URL(request.url);
 
     if (pathname === "/health") return json({ ok: true });
-    if (pathname === "/global") return getCached("/global", env, 60, shapeGlobal);
+    if (pathname === "/global")
+      return getCached("/global", env, 60, shapeGlobal);
+    if (pathname === "/trending")
+      return getCached("/search/trending", env, 300, shapeTrending);
     if (pathname === "/coins") return listCoins(searchParams, env);
     if (pathname === "/search") return searchCoins(searchParams, env);
 
