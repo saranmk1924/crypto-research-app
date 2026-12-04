@@ -1,3 +1,10 @@
+import 'package:crypto_research_app/feature/watchlist/data/datasource/watchlist_local_datasource.dart';
+import 'package:crypto_research_app/feature/watchlist/data/repository/watchlist_repository_impl.dart';
+import 'package:crypto_research_app/feature/watchlist/domain/repository/watchlist_repository.dart';
+import 'package:crypto_research_app/feature/watchlist/domain/usecase/get_watchlist_ids_usecase.dart';
+import 'package:crypto_research_app/feature/watchlist/domain/usecase/toggle_watchlist_usecase.dart';
+import 'package:crypto_research_app/feature/watchlist/presentation/bloc/watchlist_bloc.dart';
+import 'package:crypto_research_app/feature/watchlist/presentation/bloc/watchlist_cubit.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
@@ -56,5 +63,28 @@ Future<void> setupDependencies() async {
       getIt<GetCoinChartUseCase>(),
       coinId: coinId,
     ),
+  );
+  // watchlist feature
+  final watchlistBox = await Hive.openBox('watchlist');
+  getIt.registerLazySingleton<WatchlistLocalDataSource>(
+    () => WatchlistLocalDataSourceImpl(watchlistBox),
+  );
+  getIt.registerLazySingleton<WatchlistRepository>(
+    () => WatchlistRepositoryImpl(getIt<WatchlistLocalDataSource>()),
+  );
+  getIt.registerLazySingleton<GetWatchlistIdsUseCase>(
+    () => GetWatchlistIdsUseCase(getIt<WatchlistRepository>()),
+  );
+  getIt.registerLazySingleton<ToggleWatchlistUseCase>(
+    () => ToggleWatchlistUseCase(getIt<WatchlistRepository>()),
+  );
+  getIt.registerSingleton<WatchlistCubit>(
+    WatchlistCubit(
+      getIt<GetWatchlistIdsUseCase>(),
+      getIt<ToggleWatchlistUseCase>(),
+    ),
+  );
+  getIt.registerFactory<WatchlistBloc>(
+    () => WatchlistBloc(getIt<GetCoinsUseCase>()),
   );
 }

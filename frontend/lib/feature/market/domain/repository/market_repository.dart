@@ -6,5 +6,6 @@ abstract class MarketRepository {
     required CoinOrder order,
     required int page,
     required int perPage,
+    List<String>? ids
   });
 }

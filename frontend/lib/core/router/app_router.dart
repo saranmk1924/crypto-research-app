@@ -1,3 +1,4 @@
+import 'package:crypto_research_app/feature/watchlist/presentation/pages/watchlist_page.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,21 +12,27 @@ final GoRouter appRouter = GoRouter(
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => HomeShell(shell: shell),
       branches: [
-        StatefulShellBranch(routes: [
-          GoRoute(path: '/markets', builder: (_, _) => const CoinListPage()),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: '/watchlist',
-            builder: (_, _) => const _Placeholder('Watchlist'),
-          ),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: '/stats',
-            builder: (_, _) => const _Placeholder('Market stats'),
-          ),
-        ]),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: '/markets', builder: (_, _) => const CoinListPage()),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/watchlist',
+              builder: (_, _) => const WatchlistPage(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/stats',
+              builder: (_, _) => const _Placeholder('Market stats'),
+            ),
+          ],
+        ),
       ],
     ),
     GoRoute(
@@ -43,7 +50,7 @@ class _Placeholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(title)),
-        body: const Center(child: Text('Coming next')),
-      );
+    appBar: AppBar(title: Text(title)),
+    body: const Center(child: Text('Coming next')),
+  );
 }

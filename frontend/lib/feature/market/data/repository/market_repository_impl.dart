@@ -12,11 +12,13 @@ class MarketRepositoryImpl implements MarketRepository {
     required CoinOrder order,
     required int page,
     required int perPage,
+    List<String>? ids,
   }) async {
     final models = await _remote.getCoins(
       order: order,
       page: page,
       perPage: perPage,
+      ids: ids,
     );
     return models.map((m) => m.toEntity()).toList();
   }

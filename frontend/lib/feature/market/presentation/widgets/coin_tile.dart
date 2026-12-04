@@ -6,10 +6,11 @@ import 'package:crypto_research_app/core/utils/formatters.dart';
 import 'package:crypto_research_app/feature/market/domain/entity/coin_entity.dart';
 
 class CoinTile extends StatelessWidget {
-  const CoinTile({super.key, required this.coin, this.onTap});
+  const CoinTile({super.key, required this.coin, this.onTap, this.trailing});
 
   final CoinEntity coin;
   final VoidCallback? onTap;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -47,25 +48,36 @@ class CoinTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(coin.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w600)),
-                  Text(coin.symbol.toUpperCase(),
-                      style: TextStyle(
-                          color: scheme.onSurfaceVariant, fontSize: 12)),
+                  Text(
+                    coin.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  Text(
+                    coin.symbol.toUpperCase(),
+                    style: TextStyle(
+                      color: scheme.onSurfaceVariant,
+                      fontSize: 12,
+                    ),
+                  ),
                 ],
               ),
             ),
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(formatPrice(coin.currentPrice),
-                    style: const TextStyle(fontWeight: FontWeight.w600)),
-                Text(formatPercent(change),
-                    style: TextStyle(color: changeColor, fontSize: 12)),
+                Text(
+                  formatPrice(coin.currentPrice),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                Text(
+                  formatPercent(change),
+                  style: TextStyle(color: changeColor, fontSize: 12),
+                ),
               ],
             ),
+            ?trailing,
           ],
         ),
       ),

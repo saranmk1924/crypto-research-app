@@ -10,6 +10,7 @@ abstract class MarketRemoteDataSource {
     required CoinOrder order,
     required int page,
     required int perPage,
+    List<String>? ids,
   });
 }
 
@@ -22,6 +23,7 @@ class MarketRemoteDataSourceImpl implements MarketRemoteDataSource {
     required CoinOrder order,
     required int page,
     required int perPage,
+    List<String>? ids,
   }) async {
     try {
       final response = await _dio.get<List<dynamic>>(
@@ -30,6 +32,7 @@ class MarketRemoteDataSourceImpl implements MarketRemoteDataSource {
           'order': _orderParam(order),
           'page': page,
           'per_page': perPage,
+          if (ids != null && ids.isNotEmpty) 'ids': ids.join(','),
         },
       );
       final data = response.data ?? [];

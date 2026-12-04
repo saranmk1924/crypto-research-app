@@ -1,4 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:crypto_research_app/core/common_widget/theme_toggle_button.dart';
+import 'package:crypto_research_app/feature/watchlist/presentation/widgets/watch_star_button.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -44,6 +46,10 @@ class _CoinDetailView extends StatelessWidget {
           buildWhen: (p, c) => p.detail != c.detail,
           builder: (_, state) => Text(state.detail?.name ?? 'Coin'),
         ),
+        actions: [
+          WatchStarButton(coinId: context.read<CoinDetailBloc>().coinId),
+          const ThemeToggleButton(),
+        ],
       ),
       body: BlocBuilder<CoinDetailBloc, CoinDetailState>(
         buildWhen: (p, c) =>
@@ -55,9 +61,9 @@ class _CoinDetailView extends StatelessWidget {
             case SectionStatus.failure:
               return ErrorView(
                 message: state.detailError ?? 'Something went wrong.',
-                onRetry: () => context
-                    .read<CoinDetailBloc>()
-                    .add(const CoinDetailStarted()),
+                onRetry: () => context.read<CoinDetailBloc>().add(
+                  const CoinDetailStarted(),
+                ),
               );
             case SectionStatus.success:
               return _Content(detail: state.detail!);
@@ -83,30 +89,51 @@ class _Content extends StatelessWidget {
         const SizedBox(height: 16),
         const PriceChart(),
         const SizedBox(height: 16),
-        InfoCard(title: 'Market stats', rows: [
-          InfoRow('Market cap', formatCompactUsd(d.marketCap)),
-          InfoRow('24h volume', formatCompactUsd(d.totalVolume)),
-          InfoRow('24h high', formatPrice(d.high24h)),
-          InfoRow('24h low', formatPrice(d.low24h)),
-          InfoRow('All-time high', formatPrice(d.ath)),
-          InfoRow('From all-time high', formatPercent(d.athChangePercent),
-              color: _changeColor(context, d.athChangePercent)),
-        ]),
+        InfoCard(
+          title: 'Market stats',
+          rows: [
+            InfoRow('Market cap', formatCompactUsd(d.marketCap)),
+            InfoRow('24h volume', formatCompactUsd(d.totalVolume)),
+            InfoRow('24h high', formatPrice(d.high24h)),
+            InfoRow('24h low', formatPrice(d.low24h)),
+            InfoRow('All-time high', formatPrice(d.ath)),
+            InfoRow(
+              'From all-time high',
+              formatPercent(d.athChangePercent),
+              color: _changeColor(context, d.athChangePercent),
+            ),
+          ],
+        ),
         const SizedBox(height: 12),
-        InfoCard(title: 'Supply', rows: [
-          InfoRow('Circulating', formatSupply(d.circulatingSupply)),
-          InfoRow('Total', formatSupply(d.totalSupply)),
-          InfoRow('Max', formatSupply(d.maxSupply, nullText: '∞')),
-        ]),
+        InfoCard(
+          title: 'Supply',
+          rows: [
+            InfoRow('Circulating', formatSupply(d.circulatingSupply)),
+            InfoRow('Total', formatSupply(d.totalSupply)),
+            InfoRow('Max', formatSupply(d.maxSupply, nullText: '∞')),
+          ],
+        ),
         const SizedBox(height: 12),
-        InfoCard(title: 'Price change', rows: [
-          InfoRow('24 hours', formatPercent(d.priceChange24h),
-              color: _changeColor(context, d.priceChange24h)),
-          InfoRow('7 days', formatPercent(d.priceChange7d),
-              color: _changeColor(context, d.priceChange7d)),
-          InfoRow('30 days', formatPercent(d.priceChange30d),
-              color: _changeColor(context, d.priceChange30d)),
-        ]),
+        InfoCard(
+          title: 'Price change',
+          rows: [
+            InfoRow(
+              '24 hours',
+              formatPercent(d.priceChange24h),
+              color: _changeColor(context, d.priceChange24h),
+            ),
+            InfoRow(
+              '7 days',
+              formatPercent(d.priceChange7d),
+              color: _changeColor(context, d.priceChange7d),
+            ),
+            InfoRow(
+              '30 days',
+              formatPercent(d.priceChange30d),
+              color: _changeColor(context, d.priceChange30d),
+            ),
+          ],
+        ),
         if (d.description.isNotEmpty) ...[
           const SizedBox(height: 12),
           InfoCardText(title: 'About ${d.name}', text: d.description),
@@ -116,7 +143,9 @@ class _Content extends StatelessWidget {
           child: Text(
             'Powered by CoinGecko',
             style: TextStyle(
-                fontSize: 11, color: Theme.of(context).colorScheme.outline),
+              fontSize: 11,
+              color: Theme.of(context).colorScheme.outline,
+            ),
           ),
         ),
       ],
@@ -148,8 +177,10 @@ class _Header extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            Text(detail.symbol.toUpperCase(),
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            Text(
+              detail.symbol.toUpperCase(),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+            ),
             const SizedBox(width: 8),
             if (detail.marketCapRank != null)
               Container(
@@ -158,8 +189,10 @@ class _Header extends StatelessWidget {
                   color: scheme.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Text('#${detail.marketCapRank}',
-                    style: const TextStyle(fontSize: 12)),
+                child: Text(
+                  '#${detail.marketCapRank}',
+                  style: const TextStyle(fontSize: 12),
+                ),
               ),
           ],
         ),
@@ -167,16 +200,19 @@ class _Header extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text(formatPrice(detail.currentPrice),
-                style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800)),
+            Text(
+              formatPrice(detail.currentPrice),
+              style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800),
+            ),
             const SizedBox(width: 10),
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
               child: Text(
                 '${formatPercent(change)} (24h)',
                 style: TextStyle(
-                    color: _changeColor(context, change),
-                    fontWeight: FontWeight.w600),
+                  color: _changeColor(context, change),
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],

@@ -10,7 +10,13 @@ class GetCoinsUseCase {
     CoinOrder order = CoinOrder.marketCapDesc,
     int page = 1,
     int perPage = 50,
+    List<String>? ids,
   }) {
-    return _repository.getCoins(order: order, page: page, perPage: perPage);
+    return _repository.getCoins(
+      order: order,
+      page: page,
+      perPage: perPage,
+      ids: ids,
+    );
   }
 }

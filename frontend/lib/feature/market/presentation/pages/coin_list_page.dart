@@ -1,3 +1,5 @@
+import 'package:crypto_research_app/core/common_widget/theme_toggle_button.dart';
+import 'package:crypto_research_app/feature/watchlist/presentation/widgets/watch_star_button.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,7 +8,6 @@ import 'package:crypto_research_app/core/common_widget/empty_view.dart';
 import 'package:crypto_research_app/core/common_widget/error_view.dart';
 import 'package:crypto_research_app/core/common_widget/loading_list.dart';
 import 'package:crypto_research_app/core/dependencies/injection.dart';
-import 'package:crypto_research_app/core/theme/theme_cubit.dart';
 import 'package:crypto_research_app/feature/market/domain/entity/coin_filter.dart';
 import 'package:crypto_research_app/feature/market/domain/entity/coin_sort.dart';
 import 'package:crypto_research_app/feature/market/presentation/bloc/coin_list_bloc.dart';
@@ -31,18 +32,10 @@ class _CoinListView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Markets'),
-        actions: [
-          IconButton(
-            tooltip: isDark ? 'Switch to light mode' : 'Switch to dark mode',
-            icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
-            onPressed: () => context.read<ThemeCubit>().setDark(!isDark),
-          ),
-        ],
+        actions: const [ThemeToggleButton()],
       ),
       body: Column(
         children: [
@@ -167,10 +160,14 @@ class _CoinListBody extends StatelessWidget {
                 physics: const AlwaysScrollableScrollPhysics(),
                 itemCount: coins.length,
                 separatorBuilder: (_, _) => const Divider(height: 1),
-                itemBuilder: (_, i) => CoinTile(
-                  coin: coins[i],
-                  onTap: () => context.push('/coin/${coins[i].id}'),
-                ),
+                itemBuilder: (_, i) {
+                  final coin = coins[i];
+                  return CoinTile(
+                    coin: coin,
+                    trailing: WatchStarButton(coinId: coin.id),
+                    onTap: () => context.push('/coin/${coin.id}'),
+                  );
+                },
               ),
             );
         }
