@@ -3,10 +3,19 @@ const COINGECKO = "https://api.coingecko.com/api/v3";
 // Simple in-memory cache: key -> { expires, body }
 const cache = new Map();
 
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, x-app-token",
+};
+
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      ...CORS_HEADERS,
+    },
   });
 }
 
@@ -184,6 +193,9 @@ function shapeTrending(raw) {
 
 export default {
   async fetch(request, env) {
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
     if (request.method !== "GET")
       return json({ error: "method_not_allowed" }, 405);
     const { pathname, searchParams } = new URL(request.url);
