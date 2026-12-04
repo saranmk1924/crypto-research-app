@@ -20,8 +20,9 @@ class WatchlistPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => getIt<WatchlistBloc>()
-        ..add(WatchlistStarted(context.read<WatchlistCubit>().state)),
+      create: (context) =>
+          getIt<WatchlistBloc>()
+            ..add(WatchlistStarted(context.read<WatchlistCubit>().state)),
       child: const _WatchlistView(),
     );
   }
@@ -36,7 +37,36 @@ class _WatchlistView extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Watchlist'),
+        title: Row(
+          children: [
+            CircleAvatar(
+              radius: 20,
+              backgroundColor: Theme.of(context).colorScheme.surface,
+              child: ClipOval(
+                child: Image.asset(
+                  'assets/app_icon.png',
+                  width: 40,
+                  height: 40,
+                  fit: BoxFit.cover,
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'Watchlist',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 23,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.3,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
+            ),
+          ],
+        ),
         actions: const [ThemeToggleButton()],
       ),
       // Whenever the starred ids change anywhere, tell this screen's bloc.
@@ -67,8 +97,7 @@ class _WatchlistView extends StatelessWidget {
                 if (state.coins.isEmpty) {
                   return const EmptyView(
                     icon: Icons.star_border,
-                    message:
-                        'Your watchlist is empty.\nTap the star on any coin to add it.',
+                    message: 'Your watchlist is empty.\nTap the star on any coin to add it.',
                   );
                 }
                 return RefreshIndicator(
