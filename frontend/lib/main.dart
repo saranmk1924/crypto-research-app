@@ -1,4 +1,4 @@
-import 'package:crypto_research_app/feature/market/presentation/pages/coin_list_page.dart';
+import 'package:crypto_research_app/core/router/app_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -21,13 +21,13 @@ class CryptoApp extends StatelessWidget {
       value: getIt<ThemeCubit>(),
       child: BlocBuilder<ThemeCubit, ThemeMode>(
         builder: (context, mode) {
-          return MaterialApp(
+          return MaterialApp.router(
             title: 'Crypto Research',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light,
             darkTheme: AppTheme.dark,
             themeMode: mode,
-            home: const CoinListPage(),
+            routerConfig: appRouter,
           );
         },
       ),

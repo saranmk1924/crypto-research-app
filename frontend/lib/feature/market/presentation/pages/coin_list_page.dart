@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:crypto_research_app/core/common_widget/empty_view.dart';
@@ -166,7 +167,10 @@ class _CoinListBody extends StatelessWidget {
                 physics: const AlwaysScrollableScrollPhysics(),
                 itemCount: coins.length,
                 separatorBuilder: (_, _) => const Divider(height: 1),
-                itemBuilder: (_, i) => CoinTile(coin: coins[i]),
+                itemBuilder: (_, i) => CoinTile(
+                  coin: coins[i],
+                  onTap: () => context.push('/coin/${coins[i].id}'),
+                ),
               ),
             );
         }
