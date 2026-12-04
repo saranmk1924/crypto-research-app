@@ -10,8 +10,8 @@ Browse the market, search, sort and filter coins, open a coin for details and an
 
 ## Screenshots
 
-| Markets | Coin detail | Watchlist | Market stats | Dark mode |
-|---|---|---|---|---|
+| Markets | Coin detail | Watchlist | Market stats | Light mode | Sort |
+|---|---|---|---|---|---|
 | <img src="frontend/assets/screenshots/markets.jpg" width="170"> | <img src="frontend/assets/screenshots/detail.jpg" width="170"> | <img src="frontend/assets/screenshots/watchlist.jpg" width="170"> | <img src="frontend/assets/screenshots/stats.jpg" width="170"> | <img src="frontend/assets/screenshots/light.jpg" width="170"> | <img src="frontend/assets/screenshots/sort.jpg" width="170">
 
 ## Project structure
