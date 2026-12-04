@@ -1,0 +1,1 @@
+enum CoinOrder { marketCapDesc, marketCapAsc, volumeDesc, volumeAsc }

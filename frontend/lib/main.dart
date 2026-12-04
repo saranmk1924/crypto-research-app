@@ -1,3 +1,5 @@
+import 'package:crypto_research_app/core/failure/app_failure.dart';
+import 'package:crypto_research_app/feature/market/domain/usecase/get_coins_usecase.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -8,6 +10,13 @@ import 'core/theme/theme_cubit.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await setupDependencies();
+  // TEMPORARY: remove after the coin list page works
+  try {
+    final coins = await getIt<GetCoinsUseCase>()(perPage: 3);
+    debugPrint(coins.map((c) => '${c.name} \$${c.currentPrice}').join(' | '));
+  } on AppFailure catch (e) {
+    debugPrint('Failure: ${e.message}');
+  }
   runApp(const CryptoApp());
 }
 
