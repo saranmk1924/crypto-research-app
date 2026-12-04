@@ -62,7 +62,7 @@ class _WatchlistView extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 23,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                   letterSpacing: 0.3,
                   color: Theme.of(context).colorScheme.onSurface,
                 ),

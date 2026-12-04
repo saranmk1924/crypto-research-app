@@ -59,7 +59,7 @@ class _CoinListView extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 23,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                   letterSpacing: 0.3,
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
@@ -96,7 +96,7 @@ class _Controls extends StatelessWidget {
   Widget build(BuildContext context) {
     final bloc = context.read<CoinListBloc>();
     return Padding(
-      padding: const EdgeInsets.fromLTRB(10, 8, 10, 4),
+      padding: const EdgeInsets.fromLTRB(10, 12, 10, 0),
       child: Column(
         children: [
           TextField(
@@ -114,7 +114,7 @@ class _Controls extends StatelessWidget {
             buildWhen: (p, c) => p.filter != c.filter || p.sort != c.sort,
             builder: (context, state) {
               return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                 child: Row(
                   children: [
                     Expanded(
@@ -123,8 +123,25 @@ class _Controls extends StatelessWidget {
                         children: [
                           for (final f in CoinFilter.values)
                             ChoiceChip(
-                              label: Text(f.label),
+                              label: Text(
+                                f.label,
+                                style: const TextStyle(fontSize: 14),
+                              ),
                               selected: state.filter == f,
+                              checkmarkColor: Colors.white,
+                              iconTheme: const IconThemeData(
+                                size: 14,
+                                color: Colors.white,
+                              ),
+                              labelPadding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 3,
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                                vertical: 3,
+                              ),
+                              visualDensity: VisualDensity.compact,
                               onSelected: (_) =>
                                   bloc.add(CoinListFilterChanged(f)),
                             ),
