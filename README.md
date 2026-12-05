@@ -8,6 +8,8 @@ Browse the market, search, sort and filter coins, open a coin for details and an
 
 **Live backend:** `https://crypto-research-api.saran-dev-apps.workers.dev` (try `/coins?per_page=3`)
 
+**Demo video:** [Watch the 4-minute demo on YouTube](https://youtu.be/oEH9nRwAM_Q)
+
 ## Screenshots
 
 | Markets | Coin detail | Watchlist | Market stats | Light mode | Sort |
