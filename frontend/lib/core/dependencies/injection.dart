@@ -1,3 +1,4 @@
+// lib/core/dependencies/injection.dart
 import 'package:crypto_research_app/feature/watchlist/data/datasource/watchlist_local_datasource.dart';
 import 'package:crypto_research_app/feature/watchlist/data/repository/watchlist_repository_impl.dart';
 import 'package:crypto_research_app/feature/watchlist/domain/repository/watchlist_repository.dart';
@@ -30,15 +31,33 @@ import 'package:crypto_research_app/feature/market_stats/domain/usecase/get_mark
 import 'package:crypto_research_app/feature/market_stats/domain/usecase/get_trending_coins_usecase.dart';
 import 'package:crypto_research_app/feature/market_stats/presentation/bloc/market_stats_bloc.dart';
 
+/// Global GetIt service locator. Use `getIt<Type>()` anywhere to get a
+/// registered dependency.
 final getIt = GetIt.instance;
 
+/// Registers every dependency of the app. Called once from `main()` before
+/// `runApp`.
+///
+/// Registration types used here:
+///  - registerSingleton     : created immediately, one shared instance.
+///  - registerLazySingleton : created on first use, then one shared instance.
+///  - registerFactory       : a NEW instance on every request (used for blocs
+///                            that belong to a single screen).
+///
+/// Each feature is wired bottom-up following the data flow:
+///   DataSource -> Repository -> UseCase(s) -> Bloc
 Future<void> setupDependencies() async {
+  // Hive local storage. 'settings' box holds user preferences (theme).
   await Hive.initFlutter();
   final settingsBox = await Hive.openBox('settings');
 
+  // One shared Dio HTTP client (base URL comes from AppConfig).
   getIt.registerLazySingleton<DioClient>(() => DioClient());
+
+  // App-wide theme state; singleton so every screen's toggle stays in sync.
   getIt.registerSingleton<ThemeCubit>(ThemeCubit(settingsBox));
-  // market feature
+
+  // ---------- market feature (coin list) ----------
   getIt.registerLazySingleton<MarketRemoteDataSource>(
     () => MarketRemoteDataSourceImpl(getIt<DioClient>().dio),
   );
@@ -48,10 +67,12 @@ Future<void> setupDependencies() async {
   getIt.registerLazySingleton<GetCoinsUseCase>(
     () => GetCoinsUseCase(getIt<MarketRepository>()),
   );
+  // Factory: each Markets screen gets a fresh bloc with its own list state.
   getIt.registerFactory<CoinListBloc>(
     () => CoinListBloc(getIt<GetCoinsUseCase>()),
   );
-  // coin detail feature
+
+  // ---------- coin detail feature ----------
   getIt.registerLazySingleton<CoinDetailRemoteDataSource>(
     () => CoinDetailRemoteDataSourceImpl(getIt<DioClient>().dio),
   );
@@ -64,6 +85,8 @@ Future<void> setupDependencies() async {
   getIt.registerLazySingleton<GetCoinChartUseCase>(
     () => GetCoinChartUseCase(getIt<CoinDetailRepository>()),
   );
+  // Factory with a parameter: the bloc needs the coin id of the opened screen,
+  // so call it as `getIt<CoinDetailBloc>(param1: coinId)`.
   getIt.registerFactoryParam<CoinDetailBloc, String, void>(
     (coinId, _) => CoinDetailBloc(
       getIt<GetCoinDetailUseCase>(),
@@ -71,7 +94,9 @@ Future<void> setupDependencies() async {
       coinId: coinId,
     ),
   );
-  // watchlist feature
+
+  // ---------- watchlist feature ----------
+  // Separate Hive box that stores the saved coin ids.
   final watchlistBox = await Hive.openBox('watchlist');
   getIt.registerLazySingleton<WatchlistLocalDataSource>(
     () => WatchlistLocalDataSourceImpl(watchlistBox),
@@ -85,16 +110,19 @@ Future<void> setupDependencies() async {
   getIt.registerLazySingleton<ToggleWatchlistUseCase>(
     () => ToggleWatchlistUseCase(getIt<WatchlistRepository>()),
   );
+  // Singleton: the star icon on every screen reads this one shared state.
   getIt.registerSingleton<WatchlistCubit>(
     WatchlistCubit(
       getIt<GetWatchlistIdsUseCase>(),
       getIt<ToggleWatchlistUseCase>(),
     ),
   );
+  // Bloc for the Watchlist tab. Reuses GetCoinsUseCase (the /coins?ids= route).
   getIt.registerFactory<WatchlistBloc>(
     () => WatchlistBloc(getIt<GetCoinsUseCase>()),
   );
-  // market stats feature
+
+  // ---------- market stats feature ----------
   getIt.registerLazySingleton<MarketStatsRemoteDataSource>(
     () => MarketStatsRemoteDataSourceImpl(getIt<DioClient>().dio),
   );
@@ -107,6 +135,8 @@ Future<void> setupDependencies() async {
   getIt.registerLazySingleton<GetTrendingCoinsUseCase>(
     () => GetTrendingCoinsUseCase(getIt<MarketStatsRepository>()),
   );
+  // Top gainers/losers are built from the coin list, so this use case depends
+  // on GetCoinsUseCase instead of the stats repository.
   getIt.registerLazySingleton<GetMarketMoversUseCase>(
     () => GetMarketMoversUseCase(getIt<GetCoinsUseCase>()),
   );

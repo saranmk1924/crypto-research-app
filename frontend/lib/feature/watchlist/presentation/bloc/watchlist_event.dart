@@ -1,3 +1,7 @@
+// lib/feature/watchlist/presentation/bloc/watchlist_event.dart
+
+/// Events the Watchlist tab sends to WatchlistBloc. Each carries the current
+/// starred ids (taken from WatchlistCubit).
 sealed class WatchlistEvent {
   const WatchlistEvent();
 }

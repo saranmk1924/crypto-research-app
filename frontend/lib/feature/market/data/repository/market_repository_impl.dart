@@ -1,8 +1,11 @@
+// lib/feature/market/data/repository/market_repository_impl.dart
 import 'package:crypto_research_app/feature/market/data/datasource/market_remote_datasource.dart';
 import 'package:crypto_research_app/feature/market/domain/entity/coin_entity.dart';
 import 'package:crypto_research_app/feature/market/domain/entity/coin_order.dart';
 import 'package:crypto_research_app/feature/market/domain/repository/market_repository.dart';
 
+/// Implements the domain repository with the remote data source and converts
+/// models to entities. Failures are already AppFailures and pass through.
 class MarketRepositoryImpl implements MarketRepository {
   MarketRepositoryImpl(this._remote);
   final MarketRemoteDataSource _remote;

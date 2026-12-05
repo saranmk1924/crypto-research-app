@@ -1,3 +1,4 @@
+// lib/feature/market/presentation/pages/coin_list_page.dart
 import 'package:crypto_research_app/core/common_widget/theme_toggle_button.dart';
 import 'package:crypto_research_app/feature/watchlist/presentation/widgets/watch_star_button.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -15,18 +16,23 @@ import 'package:crypto_research_app/feature/market/presentation/bloc/coin_list_e
 import 'package:crypto_research_app/feature/market/presentation/bloc/coin_list_state.dart';
 import 'package:crypto_research_app/feature/market/presentation/widgets/coin_tile.dart';
 
+/// Markets tab (the /markets route).
+/// Creates the CoinListBloc and starts loading the first page of coins.
 class CoinListPage extends StatelessWidget {
   const CoinListPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
+      // GetIt factory: a fresh bloc for this screen.
       create: (_) => getIt<CoinListBloc>()..add(const CoinListStarted()),
       child: const _CoinListView(),
     );
   }
 }
 
+/// Screen layout: app bar, search/filter/sort controls, the list, and the
+/// "Powered by CoinGecko" attribution at the bottom.
 class _CoinListView extends StatelessWidget {
   const _CoinListView();
 
@@ -39,6 +45,7 @@ class _CoinListView extends StatelessWidget {
         surfaceTintColor: Colors.transparent,
         title: Row(
           children: [
+            // App logo shown in a circle.
             CircleAvatar(
               radius: 20,
               backgroundColor: Theme.of(context).colorScheme.surface,
@@ -72,7 +79,9 @@ class _CoinListView extends StatelessWidget {
       body: Column(
         children: [
           const _Controls(),
+          // The list takes all remaining height.
           const Expanded(child: _CoinListBody()),
+          // Required CoinGecko attribution.
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: Text(
@@ -89,6 +98,9 @@ class _CoinListView extends StatelessWidget {
   }
 }
 
+/// Search box, filter chips (All / Gainers / Losers) and the sort menu.
+/// All of them only send events to the bloc; the filtering itself happens in
+/// CoinListState.visibleCoins.
 class _Controls extends StatelessWidget {
   const _Controls();
 
@@ -99,6 +111,7 @@ class _Controls extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(10, 12, 10, 0),
       child: Column(
         children: [
+          // Search runs on every keystroke against the coins loaded so far.
           TextField(
             onChanged: (v) => bloc.add(CoinListQueryChanged(v)),
             decoration: InputDecoration(
@@ -110,6 +123,8 @@ class _Controls extends StatelessWidget {
               ),
             ),
           ),
+          // Rebuild only when the selected filter or sort changes, so typing
+          // in the search box doesn't rebuild the chips.
           BlocBuilder<CoinListBloc, CoinListState>(
             buildWhen: (p, c) => p.filter != c.filter || p.sort != c.sort,
             builder: (context, state) {
@@ -148,6 +163,7 @@ class _Controls extends StatelessWidget {
                         ],
                       ),
                     ),
+                    // Sort menu; the current choice is highlighted.
                     PopupMenuButton<CoinSort>(
                       tooltip: 'Sort',
                       icon: const Icon(Icons.sort),
@@ -169,6 +185,8 @@ class _Controls extends StatelessWidget {
   }
 }
 
+/// The list area. Shows loading skeleton, error view, empty view or the
+/// coin list depending on the bloc status.
 class _CoinListBody extends StatelessWidget {
   const _CoinListBody();
 
@@ -177,6 +195,8 @@ class _CoinListBody extends StatelessWidget {
     final bloc = context.read<CoinListBloc>();
 
     return BlocConsumer<CoinListBloc, CoinListState>(
+      // Show a snackbar when a refresh or load-more fails while old data is
+      // still on screen (a failed FIRST load uses the full ErrorView instead).
       listenWhen: (p, c) =>
           p.errorMessage != c.errorMessage &&
           c.errorMessage != null &&
@@ -196,8 +216,10 @@ class _CoinListBody extends StatelessWidget {
               onRetry: () => bloc.add(const CoinListStarted()),
             );
           case CoinListStatus.success:
+            // Already filtered, searched and sorted by the state.
             final coins = state.visibleCoins;
             if (coins.isEmpty) {
+              // Footer stays so the user can still load more coins.
               return Column(
                 children: [
                   const Expanded(
@@ -210,10 +232,13 @@ class _CoinListBody extends StatelessWidget {
               );
             }
             return RefreshIndicator(
+              // Keep the spinner visible until the bloc finishes refreshing.
               onRefresh: () async {
                 bloc.add(const CoinListRefreshed());
                 await bloc.stream.firstWhere((s) => !s.isRefreshing);
               },
+              // Infinite scroll: ask for the next page when the user is within
+              // 300px of the bottom. The bloc ignores duplicate requests.
               child: NotificationListener<ScrollNotification>(
                 onNotification: (n) {
                   if (n.metrics.pixels >= n.metrics.maxScrollExtent - 300) {
@@ -222,6 +247,7 @@ class _CoinListBody extends StatelessWidget {
                   return false; // let the refresh indicator see it too
                 },
                 child: ListView.separated(
+                  // Needed so pull-to-refresh works even with few items.
                   physics: const AlwaysScrollableScrollPhysics(),
                   itemCount: coins.length + 1, // +1 for the footer
                   separatorBuilder: (_, _) => const Divider(height: 1),
@@ -230,6 +256,7 @@ class _CoinListBody extends StatelessWidget {
                     final coin = coins[i];
                     return CoinTile(
                       coin: coin,
+                      // Star toggles the coin in the shared watchlist.
                       trailing: WatchStarButton(coinId: coin.id),
                       onTap: () => context.push('/coin/${coin.id}'),
                     );
@@ -243,6 +270,8 @@ class _CoinListBody extends StatelessWidget {
   }
 }
 
+/// Bottom of the list: a spinner while loading more, a "Load more" button as
+/// a fallback, or a note once the 1,000 coin cap is reached.
 class _ListFooter extends StatelessWidget {
   const _ListFooter({required this.state});
 
@@ -251,6 +280,8 @@ class _ListFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (state.hasReachedEnd) {
+      // Show the note only if we stopped because of our own cap, not because
+      // the API ran out of coins.
       final capped = state.currentPage >= CoinListBloc.maxPages;
       if (!capped) return const SizedBox(height: 16);
       return Padding(

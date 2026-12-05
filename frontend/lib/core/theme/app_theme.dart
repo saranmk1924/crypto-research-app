@@ -1,35 +1,40 @@
+// lib/core/theme/app_theme.dart
 import 'package:material_ui/material_ui.dart';
 
+/// Central color palette. Every color used in the app theme is defined here,
+/// so a redesign only needs changes in this class.
 class AppColors {
   AppColors._();
 
-  // Deeper emerald-lime accents for stronger contrast
-  static const Color accentDark = Color(
-    0xFF4ADE80,
-  ); // Vibrant emerald-green on dark
-  static const Color accentLight = Color(
-    0xFF15803D,
-  ); // Deep forest green for light readability
+  // Brand accent: brighter green on dark backgrounds, deeper green on light
+  // backgrounds so the contrast stays readable in both themes.
+  static const Color accentDark = Color(0xFF4ADE80);
+  static const Color accentLight = Color(0xFF15803D);
 
+  // Semantic colors for price movement (green = up, red = down).
   static const Color gain = Color(0xFF16A34A);
   static const Color loss = Color(0xFFDC2626);
 
-  // Deep obsidian dark surfaces
+  // Dark theme surfaces (background -> card -> raised card) and border.
   static const Color darkBg = Color(0xFF07090C);
   static const Color darkSurface = Color(0xFF0E1318);
   static const Color darkSurfaceElevated = Color(0xFF161D24);
   static const Color darkBorder = Color(0xFF1F2933);
 
-  // Clean crisp light surfaces
+  // Light theme surfaces and border.
   static const Color lightBg = Color(0xFFF3F5F7);
   static const Color lightSurface = Color(0xFFFFFFFF);
   static const Color lightBorder = Color(0xFFE2E8F0);
 }
 
+/// Builds the Material 3 light and dark themes used by `MaterialApp.router`.
+/// ThemeCubit decides which one is active.
 class AppTheme {
   AppTheme._();
 
   static ThemeData get light {
+    // Generate a full color scheme from the accent, then override the
+    // values we want to control exactly.
     final baseScheme = ColorScheme.fromSeed(
       seedColor: AppColors.accentLight,
       brightness: Brightness.light,
@@ -52,11 +57,13 @@ class AppTheme {
       brightness: Brightness.light,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.lightBg,
+      // Flat app bar that blends with the page (no tint or shadow on scroll).
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.lightBg,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
       ),
+      // Flat bordered cards instead of shadowed ones.
       cardTheme: CardThemeData(
         color: AppColors.lightSurface,
         surfaceTintColor: Colors.transparent,
@@ -66,6 +73,7 @@ class AppTheme {
           side: const BorderSide(color: AppColors.lightBorder),
         ),
       ),
+      // Filter/sort chips: white when idle, green when selected.
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.lightSurface,
         selectedColor: AppColors.accentLight,
@@ -76,6 +84,7 @@ class AppTheme {
           fontWeight: FontWeight.w600,
           color: Color(0xFF1E293B),
         ),
+        // Label style used when the chip is selected.
         secondaryLabelStyle: const TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
@@ -126,7 +135,7 @@ class AppTheme {
       ),
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.darkSurface,
-        selectedColor: const Color(0xFF14532D), // Deep forest green chip fill
+        selectedColor: const Color(0xFF14532D), // dark green fill when selected
         labelStyle: const TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
@@ -135,7 +144,7 @@ class AppTheme {
         secondaryLabelStyle: const TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
-          color: Color(0xFF86EFAC), // Crisp mint text on dark green fill
+          color: Color(0xFF86EFAC), // mint text on the dark green fill
         ),
         side: const BorderSide(color: AppColors.darkBorder),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),

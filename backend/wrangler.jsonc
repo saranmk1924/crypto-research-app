@@ -1,5 +1,12 @@
 {
+  // Worker name. It becomes part of the deployed URL:
+  // https://crypto-research-api.<account-subdomain>.workers.dev
   "name": "crypto-research-api",
+
+  // Entry file that exports the Worker's `fetch` handler (the request router).
   "main": "src/index.js",
+
+  // Pins the Workers runtime behaviour to this date so future runtime updates
+  // don't change how the Worker behaves. Update it deliberately and test first.
   "compatibility_date": "2026-11-01"
 }

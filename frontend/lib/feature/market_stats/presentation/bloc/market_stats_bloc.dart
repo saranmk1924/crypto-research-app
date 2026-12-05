@@ -1,3 +1,4 @@
+// lib/feature/market_stats/presentation/bloc/market_stats_bloc.dart
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:crypto_research_app/core/failure/app_failure.dart';
@@ -7,9 +8,14 @@ import 'package:crypto_research_app/feature/market_stats/domain/usecase/get_tren
 import 'market_stats_event.dart';
 import 'market_stats_state.dart';
 
+/// Bloc for the Stats tab. Global stats, trending coins and market movers are
+/// loaded in parallel and tracked as independent sections, so one failed
+/// request doesn't hide the others.
 class MarketStatsBloc extends Bloc<MarketStatsEvent, MarketStatsState> {
   MarketStatsBloc(this._getGlobal, this._getTrending, this._getMovers)
       : super(const MarketStatsState()) {
+    // First load / retry: switch every section to loading (old data is kept
+    // by asLoading), then fetch everything.
     on<MarketStatsStarted>((event, emit) async {
       emit(state.copyWith(
         global: state.global.asLoading(),
@@ -19,6 +25,8 @@ class MarketStatsBloc extends Bloc<MarketStatsEvent, MarketStatsState> {
       await _loadAll(emit);
     });
 
+    // Pull-to-refresh: the screen stays as is. `isRefreshing` lets the
+    // RefreshIndicator know when to hide its spinner.
     on<MarketStatsRefreshed>((event, emit) async {
       emit(state.copyWith(isRefreshing: true));
       await _loadAll(emit);
@@ -39,6 +47,9 @@ class MarketStatsBloc extends Bloc<MarketStatsEvent, MarketStatsState> {
     ]);
   }
 
+  /// On success the section gets the new data; on failure it keeps its old
+  /// data (if any) and stores the error message. The same pattern is used by
+  /// the next two methods.
   Future<void> _loadGlobal(Emitter<MarketStatsState> emit) async {
     try {
       final value = await _getGlobal();
@@ -66,6 +77,7 @@ class MarketStatsBloc extends Bloc<MarketStatsEvent, MarketStatsState> {
     }
   }
 
+  /// Known failures show their own message; anything else gets a generic one.
   String _message(Object e) =>
       e is AppFailure ? e.message : const UnknownFailure().message;
 }

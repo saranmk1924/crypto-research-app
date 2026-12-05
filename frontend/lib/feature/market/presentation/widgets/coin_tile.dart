@@ -1,3 +1,4 @@
+// lib/feature/market/presentation/widgets/coin_tile.dart
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,17 +6,25 @@ import 'package:crypto_research_app/core/theme/app_theme.dart';
 import 'package:crypto_research_app/core/utils/formatters.dart';
 import 'package:crypto_research_app/feature/market/domain/entity/coin_entity.dart';
 
+/// One coin row: rank, logo, name/symbol, price and 24h change, plus an
+/// optional trailing widget (the watchlist star). Reused by the Markets,
+/// Watchlist and Stats screens.
 class CoinTile extends StatelessWidget {
   const CoinTile({super.key, required this.coin, this.onTap, this.trailing});
 
   final CoinEntity coin;
+
+  /// Usually opens the coin detail page.
   final VoidCallback? onTap;
+
+  /// Extra widget at the end of the row (e.g. WatchStarButton).
   final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final change = coin.priceChange24h;
+    // Green for up, red for down, neutral grey when there is no value.
     final changeColor = change == null
         ? scheme.onSurfaceVariant
         : (change >= 0 ? AppColors.gain : AppColors.loss);
@@ -26,6 +35,7 @@ class CoinTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Row(
           children: [
+            // Market cap rank (fixed width keeps the logos aligned).
             SizedBox(
               width: 28,
               child: Text(
@@ -38,12 +48,14 @@ class CoinTile extends StatelessWidget {
                 imageUrl: coin.image,
                 width: 32,
                 height: 32,
+                // Empty box while loading; icon if the logo fails.
                 placeholder: (_, _) => const SizedBox(width: 32, height: 32),
                 errorWidget: (_, _, _) =>
                     const Icon(Icons.monetization_on_outlined, size: 32),
               ),
             ),
             const SizedBox(width: 12),
+            // Name and symbol take the remaining width.
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -64,6 +76,7 @@ class CoinTile extends StatelessWidget {
                 ],
               ),
             ),
+            // Price on top, 24h change below.
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
@@ -77,6 +90,7 @@ class CoinTile extends StatelessWidget {
                 ),
               ],
             ),
+            // `?` adds the widget only when it is not null.
             ?trailing,
           ],
         ),

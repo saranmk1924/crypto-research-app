@@ -1,9 +1,13 @@
+// lib/feature/watchlist/presentation/bloc/watchlist_state.dart
 import 'package:equatable/equatable.dart';
 
 import 'package:crypto_research_app/feature/market/domain/entity/coin_entity.dart';
 
+/// Status of the first load. Refresh uses `isRefreshing` so the list stays
+/// on screen.
 enum WatchlistStatus { loading, success, failure }
 
+/// State of the Watchlist tab: the loaded coin data for the starred ids.
 class WatchlistState extends Equatable {
   const WatchlistState({
     this.status = WatchlistStatus.loading,
@@ -13,10 +17,13 @@ class WatchlistState extends Equatable {
   });
 
   final WatchlistStatus status;
-  final List<CoinEntity> coins;
+  final List<CoinEntity> coins; // in the order the coins were starred
   final bool isRefreshing;
   final String? errorMessage;
 
+  /// Returns a copy with only the given fields changed.
+  /// Use `clearError: true` to reset the error message (passing null would
+  /// keep the old one).
   WatchlistState copyWith({
     WatchlistStatus? status,
     List<CoinEntity>? coins,

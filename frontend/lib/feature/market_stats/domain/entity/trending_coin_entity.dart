@@ -1,5 +1,7 @@
+// lib/feature/market_stats/domain/entity/trending_coin_entity.dart
 import 'package:equatable/equatable.dart';
 
+/// A coin from the "Trending" list (most searched on CoinGecko in 24h).
 class TrendingCoinEntity extends Equatable {
   const TrendingCoinEntity({
     required this.id,

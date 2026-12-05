@@ -1,9 +1,13 @@
+// lib/feature/market_stats/data/model/global_stats_model.dart
 import 'package:crypto_research_app/feature/market_stats/domain/entity/global_stats_entity.dart';
 
+/// Data-layer model for the /global response.
+/// Keys match the Worker's `shapeGlobal` output.
 class GlobalStatsModel {
   const GlobalStatsModel(this.json);
   final Map<String, dynamic> json;
 
+  /// Reads a number safely (int or double), defaulting to 0 when missing.
   double _n(String key) => (json[key] as num?)?.toDouble() ?? 0;
 
   GlobalStatsEntity toEntity() {

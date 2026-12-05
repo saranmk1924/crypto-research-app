@@ -1,5 +1,8 @@
+// lib/feature/coin_detail/domain/entity/coin_detail_entity.dart
 import 'package:equatable/equatable.dart';
 
+/// Full details of one coin, as used by the Coin Detail screen.
+/// Plain Dart: no JSON or Flutter code lives here.
 class CoinDetailEntity extends Equatable {
   const CoinDetailEntity({
     required this.id,
@@ -26,10 +29,10 @@ class CoinDetailEntity extends Equatable {
   final String id;
   final String symbol;
   final String name;
-  final String image;
-  final String description;
+  final String image; // logo URL
+  final String description; // plain text (HTML already removed)
   final int? marketCapRank;
-  final double currentPrice;
+  final double currentPrice; // USD
   final double marketCap;
   final double totalVolume;
   final double high24h;
@@ -38,11 +41,13 @@ class CoinDetailEntity extends Equatable {
   final double? totalSupply; // null when unknown
   final double? maxSupply; // null means no fixed cap
   final double ath; // all-time high price
-  final double? athChangePercent;
-  final double? priceChange24h;
+  final double? athChangePercent; // % distance of current price from ATH
+  final double? priceChange24h; // % changes
   final double? priceChange7d;
   final double? priceChange30d;
 
+  // Fields that decide equality. Static fields (name, image, ...) are left out
+  // because `id` already identifies the coin.
   @override
   List<Object?> get props => [
         id, currentPrice, marketCap, totalVolume, high24h, low24h,

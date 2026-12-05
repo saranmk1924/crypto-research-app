@@ -1,9 +1,15 @@
+// lib/core/common_widget/error_view.dart
 import 'package:material_ui/material_ui.dart';
 
+/// Shared error placeholder with a "Try again" button. Used by every screen
+/// when a request fails (the message comes from the AppFailure).
 class ErrorView extends StatelessWidget {
   const ErrorView({super.key, required this.message, required this.onRetry});
 
+  /// User-friendly error text.
   final String message;
+
+  /// Called when the retry button is tapped (usually re-dispatches the bloc event).
   final VoidCallback onRetry;
 
   @override

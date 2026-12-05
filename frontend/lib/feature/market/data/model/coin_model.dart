@@ -1,5 +1,8 @@
+// lib/feature/market/data/model/coin_model.dart
 import 'package:crypto_research_app/feature/market/domain/entity/coin_entity.dart';
 
+/// Data-layer model for one item of the /coins response.
+/// JSON keys match the Worker's `shapeCoins` output.
 class CoinModel {
   const CoinModel({
     required this.id,
@@ -23,6 +26,8 @@ class CoinModel {
   final int? marketCapRank;
   final double? priceChange24h;
 
+  /// Numbers are read as `num` then converted, because the API may send
+  /// `1` or `1.5` for the same field. Missing required numbers become 0.
   factory CoinModel.fromJson(Map<String, dynamic> json) {
     return CoinModel(
       id: json['id'] as String,
@@ -37,6 +42,7 @@ class CoinModel {
     );
   }
 
+  /// Converts to the domain entity used by the rest of the app.
   CoinEntity toEntity() => CoinEntity(
         id: id,
         symbol: symbol,

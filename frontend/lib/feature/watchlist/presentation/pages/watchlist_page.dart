@@ -1,3 +1,4 @@
+// lib/feature/watchlist/presentation/pages/watchlist_page.dart
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +15,9 @@ import 'package:crypto_research_app/feature/watchlist/presentation/bloc/watchlis
 import 'package:crypto_research_app/feature/watchlist/presentation/bloc/watchlist_state.dart';
 import 'package:crypto_research_app/feature/watchlist/presentation/widgets/watch_star_button.dart';
 
+/// Watchlist tab (the /watchlist route).
+/// Creates the WatchlistBloc and starts it with the ids currently saved in
+/// the shared WatchlistCubit.
 class WatchlistPage extends StatelessWidget {
   const WatchlistPage({super.key});
 
@@ -28,6 +32,9 @@ class WatchlistPage extends StatelessWidget {
   }
 }
 
+/// Screen layout: app bar plus a body that reacts to two things:
+///  - WatchlistCubit (which ids are starred, changes from anywhere in the app)
+///  - WatchlistBloc  (the loaded coin data for those ids)
 class _WatchlistView extends StatelessWidget {
   const _WatchlistView();
 
@@ -42,6 +49,7 @@ class _WatchlistView extends StatelessWidget {
         surfaceTintColor: Colors.transparent,
         title: Row(
           children: [
+            // App logo shown in a circle.
             CircleAvatar(
               radius: 20,
               backgroundColor: Theme.of(context).colorScheme.surface,
@@ -73,9 +81,13 @@ class _WatchlistView extends StatelessWidget {
         actions: const [ThemeToggleButton()],
       ),
       // Whenever the starred ids change anywhere, tell this screen's bloc.
+      // This keeps the tab in sync even though it stays alive in the
+      // bottom-navigation stack.
       body: BlocListener<WatchlistCubit, List<String>>(
         listener: (_, ids) => bloc.add(WatchlistIdsChanged(ids)),
         child: BlocConsumer<WatchlistBloc, WatchlistState>(
+          // Snackbar for a failed refresh/update while old data is on screen
+          // (a failed FIRST load uses the full ErrorView instead).
           listenWhen: (p, c) =>
               p.errorMessage != c.errorMessage &&
               c.errorMessage != null &&
@@ -92,6 +104,7 @@ class _WatchlistView extends StatelessWidget {
               case WatchlistStatus.failure:
                 return ErrorView(
                   message: state.errorMessage ?? 'Something went wrong.',
+                  // Retry uses the latest saved ids from the cubit.
                   onRetry: () => bloc.add(
                     WatchlistStarted(context.read<WatchlistCubit>().state),
                   ),
@@ -104,6 +117,7 @@ class _WatchlistView extends StatelessWidget {
                   );
                 }
                 return RefreshIndicator(
+                  // Keep the spinner visible until the bloc finishes refreshing.
                   onRefresh: () async {
                     bloc.add(
                       WatchlistRefreshed(context.read<WatchlistCubit>().state),
@@ -111,6 +125,7 @@ class _WatchlistView extends StatelessWidget {
                     await bloc.stream.firstWhere((s) => !s.isRefreshing);
                   },
                   child: ListView.separated(
+                    // Needed so pull-to-refresh works even with few items.
                     physics: const AlwaysScrollableScrollPhysics(),
                     itemCount: state.coins.length,
                     separatorBuilder: (_, _) => const Divider(height: 1),

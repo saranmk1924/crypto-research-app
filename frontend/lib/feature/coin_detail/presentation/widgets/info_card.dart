@@ -1,5 +1,8 @@
+// lib/feature/coin_detail/presentation/widgets/info_card.dart
 import 'package:material_ui/material_ui.dart';
 
+/// One "label: value" line inside an InfoCard.
+/// `color` is optional and used to tint the value (e.g. green/red for %).
 class InfoRow {
   const InfoRow(this.label, this.value, {this.color});
   final String label;
@@ -7,6 +10,8 @@ class InfoRow {
   final Color? color;
 }
 
+/// Card with a title and a list of label/value rows
+/// (used for Market stats, Supply and Price change).
 class InfoCard extends StatelessWidget {
   const InfoCard({super.key, required this.title, required this.rows});
 
@@ -27,6 +32,7 @@ class InfoCard extends StatelessWidget {
             Text(title,
                 style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
+            // Label on the left (muted), value on the right (bold).
             for (final row in rows)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6),
@@ -46,6 +52,9 @@ class InfoCard extends StatelessWidget {
     );
   }
 }
+
+/// Card with a title and a block of plain text (used for the coin's
+/// "About" description).
 class InfoCardText extends StatelessWidget {
   const InfoCardText({super.key, required this.title, required this.text});
 

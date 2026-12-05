@@ -1,3 +1,4 @@
+// lib/feature/market_stats/presentation/pages/market_stats_page.dart
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -18,6 +19,8 @@ import 'package:crypto_research_app/feature/market_stats/presentation/bloc/marke
 import 'package:crypto_research_app/feature/market_stats/presentation/bloc/market_stats_state.dart';
 import 'package:crypto_research_app/feature/watchlist/presentation/widgets/watch_star_button.dart';
 
+/// Stats tab (the /stats route).
+/// Creates the MarketStatsBloc and starts loading all sections.
 class MarketStatsPage extends StatelessWidget {
   const MarketStatsPage({super.key});
 
@@ -30,17 +33,22 @@ class MarketStatsPage extends StatelessWidget {
   }
 }
 
+/// Green for positive/zero, red for negative, grey when unknown (null).
 Color _changeColor(BuildContext context, double? v) {
   if (v == null) return Theme.of(context).colorScheme.onSurfaceVariant;
   return v >= 0 ? AppColors.gain : AppColors.loss;
 }
 
+/// Screen layout: app bar plus a pull-to-refresh list made of four
+/// independent sections (Overview, Trending, Top gainers, Top losers).
 class _MarketStatsView extends StatelessWidget {
   const _MarketStatsView();
 
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<MarketStatsBloc>();
+    // Retry on any failed section reloads all sections (simple and cheap
+    // because the Worker caches the responses).
     void retry() => bloc.add(const MarketStatsStarted());
 
     return Scaffold(
@@ -50,6 +58,7 @@ class _MarketStatsView extends StatelessWidget {
         surfaceTintColor: Colors.transparent,
         title: Row(
           children: [
+            // App logo shown in a circle.
             CircleAvatar(
               radius: 20,
               backgroundColor: Theme.of(context).colorScheme.surface,
@@ -83,14 +92,18 @@ class _MarketStatsView extends StatelessWidget {
       body: BlocBuilder<MarketStatsBloc, MarketStatsState>(
         builder: (context, state) {
           return RefreshIndicator(
+            // Keep the spinner visible until the bloc finishes refreshing.
             onRefresh: () async {
               bloc.add(const MarketStatsRefreshed());
               await bloc.stream.firstWhere((s) => !s.isRefreshing);
             },
             child: ListView(
+              // Needed so pull-to-refresh works even when content is short.
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(16),
               children: [
+                // Each _Section reads ONE SectionState, so a failure in one
+                // section does not affect the others.
                 _Section<GlobalStatsEntity>(
                   title: 'Overview',
                   state: state.global,
@@ -105,11 +118,14 @@ class _MarketStatsView extends StatelessWidget {
                       ? const EmptyView(message: 'No trending coins right now.')
                       : Column(
                           children: [
+                            // Show at most 7 trending coins.
                             for (final c in coins.take(7))
                               _TrendingTile(coin: c),
                           ],
                         ),
                 ),
+                // Gainers and losers share one request (state.movers) but are
+                // displayed as two separate sections.
                 _Section(
                   title: 'Top gainers (24h)',
                   state: state.movers,
@@ -126,6 +142,7 @@ class _MarketStatsView extends StatelessWidget {
                       ? const EmptyView(message: 'No losers right now.')
                       : _CoinRows(coins: m.losers),
                 ),
+                // Required CoinGecko attribution.
                 Center(
                   child: Text(
                     'Powered by CoinGecko',
@@ -155,6 +172,8 @@ class _Section<T> extends StatelessWidget {
 
   final String title;
   final SectionState<T> state;
+
+  /// Builds the section content once data is available.
   final Widget Function(T data) builder;
   final VoidCallback onRetry;
 
@@ -163,8 +182,11 @@ class _Section<T> extends StatelessWidget {
     final data = state.data;
     final Widget body;
     if (data != null) {
-      body = builder(data); // old data stays visible while reloading
+      // Data wins over status: while reloading, or after a failed refresh,
+      // the old data stays on screen.
+      body = builder(data);
     } else if (state.status == LoadStatus.failure) {
+      // No data and the request failed: show the error with a retry button.
       body = SizedBox(
         height: 240,
         child: ErrorView(
@@ -173,6 +195,7 @@ class _Section<T> extends StatelessWidget {
         ),
       );
     } else {
+      // First load still running.
       body = const SizedBox(
         height: 120,
         child: Center(child: CircularProgressIndicator()),
@@ -196,6 +219,8 @@ class _Section<T> extends StatelessWidget {
   }
 }
 
+/// Overview section: global market cap with 24h change, three small stat
+/// cards, BTC/ETH dominance bars and the last-updated time.
 class _GlobalOverview extends StatelessWidget {
   const _GlobalOverview({required this.stats});
 
@@ -208,6 +233,7 @@ class _GlobalOverview extends StatelessWidget {
 
     return Column(
       children: [
+        // Big card: total market cap and its 24h change.
         Card(
           elevation: 0,
           color: scheme.surfaceContainer,
@@ -249,6 +275,7 @@ class _GlobalOverview extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
+        // Three equal-width small cards.
         Row(
           children: [
             Expanded(
@@ -274,6 +301,7 @@ class _GlobalOverview extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
+        // BTC and ETH share of the total market cap.
         Card(
           elevation: 0,
           color: scheme.surfaceContainer,
@@ -307,6 +335,7 @@ class _GlobalOverview extends StatelessWidget {
   }
 }
 
+/// Small card with a label and a value (24h volume, active coins, markets).
 class _StatCard extends StatelessWidget {
   const _StatCard({required this.label, required this.value});
 
@@ -341,11 +370,12 @@ class _StatCard extends StatelessWidget {
   }
 }
 
+/// Label, percentage text and a progress bar for one coin's market dominance.
 class _DominanceBar extends StatelessWidget {
   const _DominanceBar({required this.label, required this.percent});
 
   final String label;
-  final double percent;
+  final double percent; // 0-100
 
   @override
   Widget build(BuildContext context) {
@@ -366,6 +396,7 @@ class _DominanceBar extends StatelessWidget {
         ClipRRect(
           borderRadius: BorderRadius.circular(6),
           child: LinearProgressIndicator(
+            // Progress bars expect 0.0-1.0, so convert and clamp the percent.
             value: (percent / 100).clamp(0.0, 1.0),
             minHeight: 8,
           ),
@@ -375,6 +406,8 @@ class _DominanceBar extends StatelessWidget {
   }
 }
 
+/// One row in the Trending section. It has its own layout (instead of
+/// CoinTile) because trending data may lack price and change values.
 class _TrendingTile extends StatelessWidget {
   const _TrendingTile({required this.coin});
 
@@ -396,6 +429,7 @@ class _TrendingTile extends StatelessWidget {
                 imageUrl: coin.image,
                 width: 32,
                 height: 32,
+                // Fallback icon if the logo fails to load.
                 errorWidget: (_, _, _) =>
                     const Icon(Icons.monetization_on_outlined, size: 32),
               ),
@@ -424,6 +458,7 @@ class _TrendingTile extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
+                // Show an em dash when the API gave no price.
                 Text(
                   price == null ? '—' : formatPrice(price),
                   style: const TextStyle(fontWeight: FontWeight.w600),
@@ -449,6 +484,7 @@ class _TrendingTile extends StatelessWidget {
 class _CoinRows extends StatelessWidget {
   const _CoinRows({required this.coins});
 
+  // Untyped list; each item is a CoinEntity (see MarketMovers).
   final List coins;
 
   @override

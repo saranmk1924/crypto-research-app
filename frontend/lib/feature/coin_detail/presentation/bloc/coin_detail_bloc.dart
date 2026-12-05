@@ -1,3 +1,4 @@
+// lib/feature/coin_detail/presentation/bloc/coin_detail_bloc.dart
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:crypto_research_app/core/failure/app_failure.dart';
@@ -7,6 +8,8 @@ import 'package:crypto_research_app/feature/coin_detail/domain/usecase/get_coin_
 import 'coin_detail_event.dart';
 import 'coin_detail_state.dart';
 
+/// Bloc for one opened coin. Detail info and chart are loaded and tracked
+/// separately, so a failed chart doesn't hide the detail (and vice versa).
 class CoinDetailBloc extends Bloc<CoinDetailEvent, CoinDetailState> {
   CoinDetailBloc(this._getDetail, this._getChart, {required this.coinId})
       : super(const CoinDetailState()) {
@@ -16,8 +19,12 @@ class CoinDetailBloc extends Bloc<CoinDetailEvent, CoinDetailState> {
 
   final GetCoinDetailUseCase _getDetail;
   final GetCoinChartUseCase _getChart;
+
+  /// Public so widgets (e.g. the watchlist star) can read which coin this is.
   final String coinId;
 
+  /// First load (and the retry button): reset both sections to loading, then
+  /// fetch detail and chart in parallel using the current range.
   Future<void> _onStarted(
     CoinDetailStarted event,
     Emitter<CoinDetailState> emit,
@@ -33,6 +40,7 @@ class CoinDetailBloc extends Bloc<CoinDetailEvent, CoinDetailState> {
     ]);
   }
 
+  /// User tapped a range chip: remember it and reload only the chart.
   Future<void> _onRangeChanged(
     CoinChartRangeChanged event,
     Emitter<CoinDetailState> emit,
@@ -44,6 +52,8 @@ class CoinDetailBloc extends Bloc<CoinDetailEvent, CoinDetailState> {
     await _loadChart(emit, event.range);
   }
 
+  /// Loads the coin info. Known errors (AppFailure) show their own message;
+  /// anything unexpected falls back to a generic message.
   Future<void> _loadDetail(Emitter<CoinDetailState> emit) async {
     try {
       final detail = await _getDetail(coinId);
@@ -59,6 +69,7 @@ class CoinDetailBloc extends Bloc<CoinDetailEvent, CoinDetailState> {
     }
   }
 
+  /// Loads chart points for [range], with the same error handling as above.
   Future<void> _loadChart(
     Emitter<CoinDetailState> emit,
     ChartRange range,

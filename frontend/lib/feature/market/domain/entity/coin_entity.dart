@@ -1,5 +1,8 @@
+// lib/feature/market/domain/entity/coin_entity.dart
 import 'package:equatable/equatable.dart';
 
+/// A coin as shown in lists (Markets, Watchlist, Trending, gainers/losers).
+/// Plain Dart: no JSON or Flutter code.
 class CoinEntity extends Equatable {
   const CoinEntity({
     required this.id,
@@ -23,6 +26,8 @@ class CoinEntity extends Equatable {
   final int? marketCapRank; // can be null for obscure coins
   final double? priceChange24h; // percent, can be null
 
+  // Only the values that change over time decide equality
+  // (id identifies the coin; name/symbol/image never change).
   @override
   List<Object?> get props => [
     id,
