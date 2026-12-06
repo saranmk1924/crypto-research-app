@@ -209,14 +209,17 @@ The file is created at `frontend/build/app/outputs/flutter-apk/app-release.apk`.
 - **Safe JSON parsing:** numbers are read as `num` and converted with `toDouble()`, because the API can return `1` or `1.5` for the same field.
 - **In-memory cache in the Worker:** simple and effective for a demo. It resets when the Worker restarts.
 
-## Known limitations and future improvements
+## Trade-offs & future improvements
 
-- The Worker cache is per instance. Cloudflare KV or the Cache API would make it shared and persistent.
-- The free Demo plan has rate limits, so very heavy use can return a "Too many requests" message. Cached responses reduce this.
-- The coin list loads up to 1,000 coins. Sort, filter and search work within what is loaded, so coins ranked beyond 1,000 can't be reached from the list.
-- The in-app search covers loaded coins. The backend `/search` route could be wired in to search all coins.
-- A failed pull-to-refresh on the Stats tab keeps the old data without showing a message.
-- Possible additions: price alerts, news, NFTs, portfolio tracking and offline caching of the last market snapshot.
+### Current scope & API trade-offs
+- **Free-tier API rate limits:** Built against the CoinGecko Demo plan; response caching in the Cloudflare Worker reduces upstream calls, though heavy bursts may still trigger a rate-limit state.
+- **Per-isolate Worker cache:** The Worker uses fast in-memory caching per edge isolate. Upgrading to Cloudflare KV or the Cache API would share cached responses globally across isolates.
+- **Scoped search, sort, and pagination:** Markets paginate up to the top 1,000 coins, and search/sort/filter operate instantaneously on loaded coins to stay within free-tier rate limits. Wiring the existing backend `/search` endpoint would extend search across all coins.
+
+### Future improvements
+- **Offline market snapshot:** Cache the last fetched market list and global stats locally with Hive for full offline browsing.
+- **Global search integration:** Connect the Markets search bar directly to the Worker's `/search` route for querying coins beyond the loaded pages.
+- **Extended product features:** Price alerts, portfolio tracking, and crypto news feeds.
 
 ## Attribution
 
