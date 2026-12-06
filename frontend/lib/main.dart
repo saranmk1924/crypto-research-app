@@ -1,6 +1,7 @@
 // lib/main.dart
 import 'package:crypto_research_app/core/router/app_router.dart';
 import 'package:crypto_research_app/feature/watchlist/presentation/bloc/watchlist_cubit.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -14,6 +15,10 @@ import 'core/theme/theme_cubit.dart';
 Future<void> main() async {
   // Required before any async work or plugin use that runs before runApp().
   WidgetsFlutterBinding.ensureInitialized();
+
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+  ]);
 
   // Sets up GetIt: Dio client, data sources, repositories, use cases and the
   // app-wide cubits. Must finish before the widgets ask for them.
